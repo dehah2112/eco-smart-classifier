@@ -8,9 +8,10 @@ Text classification project (NLP) built during my Professional Master's in Softw
 - Turns documents into TF-IDF features.
 - Explores the data with K-Means clustering and PCA.
 - Tunes models with GridSearchCV.
-- Serves predictions with FastAPI and a Streamlit app (`app.py`).
-- Tracks experiments with MLflow [check: keep only if MLflow is used in the code].
-- Reproducible pipeline described in `dvc.yaml` and `params.yaml`.
+- Tracks experiments with MLflow.
+- Describes the training pipeline and its parameters in `dvc.yaml` and `params.yaml` (DVC).
+- Serves predictions with FastAPI (`api/`) and a Streamlit app (`app.py`).
+- Includes automated tests (`tests/`, pytest) and a Dockerfile.
 
 ## Project structure
 
@@ -19,11 +20,16 @@ Text classification project (NLP) built during my Professional Master's in Softw
 | `src/` | Data preparation, training and evaluation code |
 | `api/` | FastAPI service |
 | `app.py` | Streamlit interface |
-| `data/raw/` | Raw data |
+| `data/` | Data |
 | `models/` | Trained models |
 | `tests/` | Automated tests |
+| `dvc.yaml`, `params.yaml` | Pipeline definition and parameters |
 | `Dockerfile` | Container image |
-| `.github/workflows/` | CI workflow |
+| `.github/` | CI workflow |
+
+## Main dependencies
+
+Python, scikit-learn, pandas, NumPy, SciPy, NLTK, gensim, FastAPI, Streamlit, MLflow, DVC, SHAP, Evidently, pytest. The full list is in `requirements.txt`.
 
 ## Run it
 
@@ -31,19 +37,9 @@ Text classification project (NLP) built during my Professional Master's in Softw
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 pip install -r requirements.txt
+streamlit run app.py          # web interface
+pytest                        # tests
 ```
-
-Then start what you need [check these commands against your code]:
-
-```bash
-uvicorn api.main:app --reload     # API on http://127.0.0.1:8000/docs
-streamlit run app.py              # web interface
-pytest                            # tests
-```
-
-## Results
-
-[Fill in with your real numbers: dataset size, best model, accuracy / F1 on the test set. Do not publish figures you did not measure.]
 
 ## Author
 
