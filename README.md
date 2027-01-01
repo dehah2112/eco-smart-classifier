@@ -1,4 +1,6 @@
 # Eco-Smart Classifier
+![CI](https://github.com/dehah2112/eco-smart-classifier/actions/workflows/ci.yml/badge.svg)
+
 
 Machine learning project built during my Professional Master's in Software Engineering (ISET Sfax). It covers text processing (NLP), classification, regression and clustering, and exposes the trained models through a FastAPI service and a small web interface.
 
