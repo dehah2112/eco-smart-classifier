@@ -35,8 +35,8 @@ Machine learning project built during my Professional Master's in Software Engin
 The workflow runs on every push to `main` or `develop` and on pull requests to `main`, in three steps:
 
 1. **Lint**: Black (format check), Flake8 (max line length 100) and isort on `src/`, `api/` and `tests/`.
-2. **Tests**: pytest with coverage on `src/` and `api/`, failing below 70 % coverage (`tests/test_api.py` is excluded from this run). The coverage report is saved as a build artifact.
-3. **Docker**: builds the image, starts the container and checks that `/health` answers.
+2. **Tests**: pytest with a coverage report on `src/` and `api/`. Tests that need the DVC dataset or the trained models are skipped in CI, because neither is stored in the repository (`tests/test_api.py` is excluded from this run).
+3. **Docker**: builds the image.
 
 ## Data and models
 
@@ -44,7 +44,7 @@ The dataset is tracked with DVC (`data/raw/dataset_ProjetML_2026.csv.dvc`) and i
 
 ## Main dependencies
 
-Python, scikit-learn, pandas, NumPy, SciPy, NLTK, gensim, FastAPI, Streamlit, MLflow, DVC, SHAP, Evidently, pytest. The full list is in `requirements.txt`.
+Python, scikit-learn, pandas, NumPy, SciPy, NLTK, gensim, FastAPI, Streamlit, MLflow, DVC, pytest. The full list is in `requirements.txt`.
 
 ## Install and test
 
