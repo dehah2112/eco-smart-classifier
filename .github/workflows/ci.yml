@@ -1,6 +1,4 @@
-Path('.github/workflows').mkdir(parents=True, exist_ok=True)
-
-ci_yaml = """name: CI - Eco-Smart Classifier
+name: CI - Eco-Smart Classifier
 
 on:
   push:
@@ -61,8 +59,3 @@ jobs:
           sleep 5
           curl -f http://localhost:8000/health || exit 1
           docker stop test-api
-"""
-
-with open('.github/workflows/ci.yml', 'w') as f:
-    f.write(ci_yaml)
-print('.github/workflows/ci.yml cree')
