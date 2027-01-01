@@ -2,13 +2,13 @@
 predict.py - Module d'inférence unifié
 Eco-Smart Classifier
 """
+
 import pickle
 import re
 import warnings
 from pathlib import Path
 from typing import Optional, Tuple
 
-import numpy as np
 import nltk
 from nltk.corpus import stopwords
 from nltk.stem import SnowballStemmer
@@ -28,10 +28,29 @@ except Exception:
     _STOP_FR = set()
 
 _STOP_DOM = {
-    "dechet", "dechets", "collecte", "rapport", "collecteur", "materiau",
-    "echantillon", "analyse", "type", "lot", "code", "date", "heure",
-    "kg", "litre", "cm", "mm", "unite", "resultat", "observation", "note",
-    "site", "zone",
+    "dechet",
+    "dechets",
+    "collecte",
+    "rapport",
+    "collecteur",
+    "materiau",
+    "echantillon",
+    "analyse",
+    "type",
+    "lot",
+    "code",
+    "date",
+    "heure",
+    "kg",
+    "litre",
+    "cm",
+    "mm",
+    "unite",
+    "resultat",
+    "observation",
+    "note",
+    "site",
+    "zone",
 }
 STOPWORDS_ALL = _STOP_FR | _STOP_DOM
 _stemmer = SnowballStemmer("french")
@@ -43,8 +62,9 @@ def pretraiter_texte(texte: str) -> str:
     t = re.sub(r"\d+", " ", t)
     t = re.sub(r"[^\w\s]", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
-    tokens = [_stemmer.stem(tk) for tk in t.split()
-              if tk not in STOPWORDS_ALL and len(tk) > 2]
+    tokens = [
+        _stemmer.stem(tk) for tk in t.split() if tk not in STOPWORDS_ALL and len(tk) > 2
+    ]
     return " ".join(tokens)
 
 
@@ -60,14 +80,14 @@ def _load(name: str):
 def charger_artefacts() -> dict:
     """Charge tous les artefacts nécessaires à l'inférence."""
     return {
-        "classifier":    _load("classifier.pkl"),
-        "regressor":     _load("regressor.pkl"),
-        "scaler":        _load("scaler.pkl"),
-        "tfidf":         _load("tfidf.pkl"),
+        "classifier": _load("classifier.pkl"),
+        "regressor": _load("regressor.pkl"),
+        "scaler": _load("scaler.pkl"),
+        "tfidf": _load("tfidf.pkl"),
         "label_encoder": _load("label_encoder.pkl"),
-        "kmeans":        _load("kmeans.pkl"),
-        "scaler_clust":  _load("scaler_clust.pkl"),
-        "pca_2d":        _load("pca_2d.pkl"),
+        "kmeans": _load("kmeans.pkl"),
+        "scaler_clust": _load("scaler_clust.pkl"),
+        "pca_2d": _load("pca_2d.pkl"),
     }
 
 
@@ -93,20 +113,21 @@ def predire_categorie(
     (categorie, confiance)
     """
     clf = artefacts.get("classifier")
-    sc  = artefacts.get("scaler")
+    sc = artefacts.get("scaler")
     tfidf = artefacts.get("tfidf")
-    le  = artefacts.get("label_encoder")
+    le = artefacts.get("label_encoder")
 
     if clf is None or sc is None or tfidf is None or le is None:
         raise RuntimeError("Artefacts manquants. Exécuter multimodal.py d'abord.")
 
     import pandas as pd
+
     row = pd.DataFrame([features_num])[num_feature_names]
     X_num = csr_matrix(sc.transform(row))
     X_nlp = tfidf.transform([pretraiter_texte(texte)])
     X_full = hstack([X_num, X_nlp])
 
-    pred_enc  = clf.predict(X_full)[0]
+    pred_enc = clf.predict(X_full)[0]
     categorie = le.classes_[pred_enc]
 
     confiance = None
@@ -125,12 +146,13 @@ def predire_prix(
     Prédit le prix de revente à partir des features numériques.
     """
     reg = artefacts.get("regressor")
-    sc  = artefacts.get("scaler")
+    sc = artefacts.get("scaler")
 
     if reg is None or sc is None:
         return None
 
     import pandas as pd
+
     row = pd.DataFrame([features_num])[num_feature_names]
     X_num = sc.transform(row)
     return float(reg.predict(X_num)[0])
@@ -144,13 +166,14 @@ def predire_cluster(
     """
     Attribue un cluster K-Means à un échantillon.
     """
-    km    = artefacts.get("kmeans")
-    sc_c  = artefacts.get("scaler_clust")
+    km = artefacts.get("kmeans")
+    sc_c = artefacts.get("scaler_clust")
 
     if km is None or sc_c is None:
         return None
 
     import pandas as pd
+
     row = pd.DataFrame([features_num])
     # Utiliser uniquement les colonnes disponibles
     cols_ok = [c for c in num_feature_names_clust if c in row.columns]
@@ -165,7 +188,7 @@ def predire_nlp_seul(texte: str, artefacts: dict) -> Tuple[str, Optional[float]]
     Utilisé par l'Assistant Intelligent de l'application web.
     """
     tfidf = artefacts.get("tfidf")
-    le    = artefacts.get("label_encoder")
+    le = artefacts.get("label_encoder")
 
     # Essayer d'abord nlp_classifier, sinon classifier
     clf = _load("nlp_classifier.pkl") or artefacts.get("classifier")
@@ -174,9 +197,9 @@ def predire_nlp_seul(texte: str, artefacts: dict) -> Tuple[str, Optional[float]]
         raise RuntimeError("Artefacts NLP manquants.")
 
     texte_clean = pretraiter_texte(texte)
-    X_nlp       = tfidf.transform([texte_clean])
-    pred_enc    = clf.predict(X_nlp)[0]
-    categorie   = le.classes_[pred_enc]
+    X_nlp = tfidf.transform([texte_clean])
+    pred_enc = clf.predict(X_nlp)[0]
+    categorie = le.classes_[pred_enc]
 
     confiance = None
     if hasattr(clf, "predict_proba"):

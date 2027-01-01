@@ -2,11 +2,14 @@
 test_api.py - Tests endpoint API FastAPI
 Eco-Smart Classifier
 """
+
 import pytest
 
 try:
     from fastapi.testclient import TestClient
+
     from api.main import app
+
     client = TestClient(app)
     API_OK = True
 except Exception:
@@ -15,12 +18,12 @@ except Exception:
 
 # ── Payload de test valide ────────────────────────────────────────────────────
 VALID_PAYLOAD = {
-    "Poids":            0.5,
-    "Volume":           1.2,
-    "Conductivite":     0.3,
-    "Opacite":          0.8,
-    "Rigidite":         0.6,
-    "Source":           "collecte_selective",
+    "Poids": 0.5,
+    "Volume": 1.2,
+    "Conductivite": 0.3,
+    "Opacite": 0.8,
+    "Rigidite": 0.6,
+    "Source": "collecte_selective",
     "Rapport_Collecte": "plastique rigide transparent recyclable",
 }
 

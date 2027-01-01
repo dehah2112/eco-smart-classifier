@@ -2,10 +2,11 @@
 test_data.py - Tests sur le schéma et la qualité des données
 Eco-Smart Classifier
 """
-import pytest
-import pandas as pd
-import numpy as np
+
 from pathlib import Path
+
+import pandas as pd
+import pytest
 
 
 @pytest.fixture(scope="module")
@@ -21,8 +22,17 @@ def df_raw():
 
 
 def test_colonnes_presentes(df_raw):
-    for col in ["Poids","Volume","Conductivite","Opacite","Rigidite",
-                "Prix_Revente","Source","Rapport_Collecte","Categorie"]:
+    for col in [
+        "Poids",
+        "Volume",
+        "Conductivite",
+        "Opacite",
+        "Rigidite",
+        "Prix_Revente",
+        "Source",
+        "Rapport_Collecte",
+        "Categorie",
+    ]:
         assert col in df_raw.columns, f"Colonne manquante : {col}"
 
 
@@ -35,7 +45,7 @@ def test_shape_minimum(df_raw):
 
 
 def test_variables_numeriques(df_raw):
-    for col in ["Poids","Volume","Conductivite","Opacite","Rigidite"]:
+    for col in ["Poids", "Volume", "Conductivite", "Opacite", "Rigidite"]:
         assert pd.api.types.is_numeric_dtype(df_raw[col])
 
 

@@ -2,11 +2,11 @@
 test_nlp.py - Tests pipeline NLP (prétraitement, vectorisation)
 Eco-Smart Classifier
 """
+
 import re
 
 import nltk
 import numpy as np
-import pytest
 from nltk.corpus import stopwords
 from nltk.stem import SnowballStemmer
 
@@ -22,11 +22,38 @@ except Exception:
     _STOP_FR = set()
 
 _STOP_DOM = {
-    "dechet", "dechets", "collecte", "rapport", "collecteur", "materiau",
-    "materiaux", "echantillon", "analyse", "type", "lot", "reference",
-    "code", "numero", "date", "heure", "kg", "litre", "cm", "mm",
-    "metre", "unite", "valeur", "mesure", "resultat", "observation",
-    "note", "commentaire", "traitement", "site", "zone", "point",
+    "dechet",
+    "dechets",
+    "collecte",
+    "rapport",
+    "collecteur",
+    "materiau",
+    "materiaux",
+    "echantillon",
+    "analyse",
+    "type",
+    "lot",
+    "reference",
+    "code",
+    "numero",
+    "date",
+    "heure",
+    "kg",
+    "litre",
+    "cm",
+    "mm",
+    "metre",
+    "unite",
+    "valeur",
+    "mesure",
+    "resultat",
+    "observation",
+    "note",
+    "commentaire",
+    "traitement",
+    "site",
+    "zone",
+    "point",
 }
 STOPWORDS_ALL = _STOP_FR | _STOP_DOM
 
@@ -34,15 +61,11 @@ STOPWORDS_ALL = _STOP_FR | _STOP_DOM
 def pretraiter(texte: str) -> str:
     """Pipeline NLP : nettoyage → stopwords → stemming (identique à src/)."""
     t = str(texte).lower()
-    t = re.sub(r"\d+", " ", t)           # ← simple backslash (corrigé)
-    t = re.sub(r"[^\w\s]", " ", t)       # ← simple backslash (corrigé)
-    t = re.sub(r"\s+", " ", t).strip()   # ← simple backslash (corrigé)
+    t = re.sub(r"\d+", " ", t)  # ← simple backslash (corrigé)
+    t = re.sub(r"[^\w\s]", " ", t)  # ← simple backslash (corrigé)
+    t = re.sub(r"\s+", " ", t).strip()  # ← simple backslash (corrigé)
     toks = t.split()
-    toks = [
-        _stemmer.stem(tk)
-        for tk in toks
-        if tk not in STOPWORDS_ALL and len(tk) > 2
-    ]
+    toks = [_stemmer.stem(tk) for tk in toks if tk not in STOPWORDS_ALL and len(tk) > 2]
     return " ".join(toks)
 
 
@@ -56,9 +79,7 @@ def test_nettoyage_minuscules():
 def test_suppression_chiffres():
     """Les chiffres sont supprimés du texte."""
     result = pretraiter("Collecte 123 kg de plastique 456")
-    assert not any(c.isdigit() for c in result), (
-        f"Chiffres trouvés dans : '{result}'"
-    )
+    assert not any(c.isdigit() for c in result), f"Chiffres trouvés dans : '{result}'"
 
 
 def test_suppression_ponctuation():
@@ -124,9 +145,7 @@ def test_stemming_applique():
     toks = result1.split()
     # Les deux formes doivent être réduites à la même racine
     if len(toks) >= 2:
-        assert toks[0] == toks[1], (
-            f"Stemming incohérent : '{toks[0]}' ≠ '{toks[1]}'"
-        )
+        assert toks[0] == toks[1], f"Stemming incohérent : '{toks[0]}' ≠ '{toks[1]}'"
 
 
 def test_resultat_est_string():
@@ -148,7 +167,7 @@ def test_tfidf_forme_matrice():
         "carton leger absorbant",
     ]
     vec = TfidfVectorizer(ngram_range=(1, 2))
-    X   = vec.fit_transform(textes)
+    X = vec.fit_transform(textes)
     assert X.shape[0] == 4, f"Nombre de lignes incorrect : {X.shape[0]}"
     assert X.shape[1] > 0, "Aucune feature générée"
 
@@ -159,7 +178,7 @@ def test_tfidf_valeurs_bornees():
 
     textes = ["plastique rigide", "metal lourd", "verre fragile"]
     vec = TfidfVectorizer(norm="l2")
-    X   = vec.fit_transform(textes).toarray()
+    X = vec.fit_transform(textes).toarray()
     assert (X >= 0).all(), "Valeurs TF-IDF négatives"
     assert (X <= 1).all(), "Valeurs TF-IDF > 1"
 
@@ -169,13 +188,13 @@ def test_tfidf_bigrammes():
     from sklearn.feature_extraction.text import TfidfVectorizer
 
     textes = ["plastique rigide transparent", "metal conducteur lourd"]
-    vec_uni  = TfidfVectorizer(ngram_range=(1, 1))
-    vec_bi   = TfidfVectorizer(ngram_range=(1, 2))
-    X_uni    = vec_uni.fit_transform(textes)
-    X_bi     = vec_bi.fit_transform(textes)
-    assert X_bi.shape[1] > X_uni.shape[1], (
-        "Les bigrammes ne génèrent pas plus de features que les unigrammes"
-    )
+    vec_uni = TfidfVectorizer(ngram_range=(1, 1))
+    vec_bi = TfidfVectorizer(ngram_range=(1, 2))
+    X_uni = vec_uni.fit_transform(textes)
+    X_bi = vec_bi.fit_transform(textes)
+    assert (
+        X_bi.shape[1] > X_uni.shape[1]
+    ), "Les bigrammes ne génèrent pas plus de features que les unigrammes"
 
 
 def test_tfidf_sublinear_tf():
@@ -184,7 +203,7 @@ def test_tfidf_sublinear_tf():
 
     textes = ["plastique rigide transparent recyclable"] * 10
     vec = TfidfVectorizer(sublinear_tf=True, ngram_range=(1, 2))
-    X   = vec.fit_transform(textes)
+    X = vec.fit_transform(textes)
     assert X.shape[0] == 10
     assert X.nnz >= 0
 
@@ -196,7 +215,7 @@ def test_bow_valeurs_non_negatives():
 
     textes = ["plastique rigide", "metal lourd", "verre fragile"]
     vec = CountVectorizer()
-    X   = vec.fit_transform(textes).toarray()
+    X = vec.fit_transform(textes).toarray()
     assert (X >= 0).all(), "BoW contient des valeurs négatives"
 
 
@@ -206,10 +225,13 @@ def test_bow_dtype():
 
     textes = ["plastique rigide", "metal lourd", "verre fragile"]
     vec = CountVectorizer()
-    X   = vec.fit_transform(textes).toarray()
-    assert X.dtype in [np.int32, np.int64, np.float32, np.float64], (
-        f"dtype inattendu : {X.dtype}"
-    )
+    X = vec.fit_transform(textes).toarray()
+    assert X.dtype in [
+        np.int32,
+        np.int64,
+        np.float32,
+        np.float64,
+    ], f"dtype inattendu : {X.dtype}"
 
 
 def test_bow_forme_matrice():
@@ -218,7 +240,7 @@ def test_bow_forme_matrice():
 
     textes = ["plastique rigide", "metal lourd", "verre fragile"]
     vec = CountVectorizer()
-    X   = vec.fit_transform(textes)
+    X = vec.fit_transform(textes)
     assert X.shape[0] == 3, f"Nombre de lignes incorrect : {X.shape[0]}"
     assert X.shape[1] > 0, "Aucune feature BoW générée"
 
@@ -245,12 +267,12 @@ def test_pipeline_complet_classification():
     corpus_clean = [pretraiter(t) for t in corpus]
 
     vec = TfidfVectorizer(ngram_range=(1, 2))
-    X   = vec.fit_transform(corpus_clean)
+    X = vec.fit_transform(corpus_clean)
 
     clf = LogisticRegression(max_iter=500, random_state=42)
     clf.fit(X, labels)
 
-    yp  = clf.predict(X)
+    yp = clf.predict(X)
     acc = accuracy_score(labels, yp)
 
     # Sur le jeu d'entraînement il doit apprendre parfaitement

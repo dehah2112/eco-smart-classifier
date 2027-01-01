@@ -2,6 +2,7 @@
 test_model.py - Tests modèle ML (seuil accuracy, prédictions, artefacts)
 Eco-Smart Classifier
 """
+
 import pickle
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.svm import LinearSVC
 
-ACC_MIN = 0.55   # seuil minimum requis par le cahier des charges
+ACC_MIN = 0.55  # seuil minimum requis par le cahier des charges
 MODELS_DIR = Path("models")
 
 
@@ -57,9 +58,7 @@ def test_accuracy_minimum(synthetic_data):
     clf = LogisticRegression(max_iter=500, random_state=42)
     clf.fit(X_tr, y_tr)
     acc = accuracy_score(y_te, clf.predict(X_te))
-    assert acc >= ACC_MIN, (
-        f"Accuracy trop basse : {acc:.4f} < {ACC_MIN}"
-    )
+    assert acc >= ACC_MIN, f"Accuracy trop basse : {acc:.4f} < {ACC_MIN}"
 
 
 def test_f1_minimum(synthetic_data):
@@ -95,9 +94,11 @@ def test_predictions_type_entier(modele_entraine):
     """Les prédictions sont des entiers (classes encodées)."""
     clf, X_te, y_te = modele_entraine
     yp = clf.predict(X_te)
-    assert yp.dtype in [np.int32, np.int64, np.intp], (
-        f"Type inattendu pour les prédictions : {yp.dtype}"
-    )
+    assert yp.dtype in [
+        np.int32,
+        np.int64,
+        np.intp,
+    ], f"Type inattendu pour les prédictions : {yp.dtype}"
 
 
 def test_predict_proba_disponible(modele_entraine):
@@ -130,9 +131,9 @@ def test_reproductibilite():
     clf1.fit(X_tr, y_tr)
     clf2.fit(X_tr, y_tr)
 
-    assert (clf1.predict(X_te) == clf2.predict(X_te)).all(), (
-        "Les deux modèles identiques donnent des prédictions différentes"
-    )
+    assert (
+        clf1.predict(X_te) == clf2.predict(X_te)
+    ).all(), "Les deux modèles identiques donnent des prédictions différentes"
 
 
 def test_reproductibilite_linearsvc():
@@ -169,9 +170,7 @@ def test_artefact_label_encoder_classes():
     with open(MODELS_DIR / "label_encoder.pkl", "rb") as f:
         le = pickle.load(f)
     assert hasattr(le, "classes_"), "LabelEncoder sans classes_"
-    assert len(le.classes_) >= 2, (
-        f"Trop peu de classes : {len(le.classes_)}"
-    )
+    assert len(le.classes_) >= 2, f"Trop peu de classes : {len(le.classes_)}"
 
 
 @pytest.mark.skipif(
@@ -223,8 +222,6 @@ def test_accuracy_modele_reel_sur_synthetique():
     Le modèle réel chargé depuis models/ atteint ACC_MIN sur données synthétiques.
     Note : teste uniquement la partie numérique (scaler seul).
     """
-    import pandas as pd
-    from scipy.sparse import csr_matrix
 
     with open(MODELS_DIR / "classifier.pkl", "rb") as f:
         clf = pickle.load(f)

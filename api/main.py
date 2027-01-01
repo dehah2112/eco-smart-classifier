@@ -2,21 +2,20 @@
 main.py - API REST FastAPI
 Eco-Smart Classifier
 """
+
 import json
 import pickle
 import re
 from pathlib import Path
 from typing import Optional
 
-import numpy as np
+import nltk
 import pandas as pd
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
-from scipy.sparse import csr_matrix, hstack
-
-import nltk
 from nltk.corpus import stopwords
 from nltk.stem import SnowballStemmer
+from pydantic import BaseModel, Field
+from scipy.sparse import csr_matrix, hstack
 
 for r in ["punkt", "punkt_tab", "stopwords"]:
     nltk.download(r, quiet=True)
@@ -41,10 +40,10 @@ def load_model(name: str):
         return pickle.load(f)
 
 
-classifier    = load_model("classifier.pkl")
-regressor     = load_model("regressor.pkl")
-scaler        = load_model("scaler.pkl")
-tfidf         = load_model("tfidf.pkl")
+classifier = load_model("classifier.pkl")
+regressor = load_model("regressor.pkl")
+scaler = load_model("scaler.pkl")
+tfidf = load_model("tfidf.pkl")
 label_encoder = load_model("label_encoder.pkl")
 
 # Charger les noms de features numériques
@@ -54,8 +53,13 @@ if _feat_path.exists():
         NUM_FEATURES: list = json.load(f).get("num_all", [])
 else:
     NUM_FEATURES = [
-        "Poids", "Volume", "Conductivite", "Opacite", "Rigidite",
-        "Densite", "Cond_Rig_Ratio",
+        "Poids",
+        "Volume",
+        "Conductivite",
+        "Opacite",
+        "Rigidite",
+        "Densite",
+        "Cond_Rig_Ratio",
     ]
 
 # ── NLP helpers ───────────────────────────────────────────────────────────────
@@ -67,11 +71,38 @@ except Exception:
     _STOP_FR = set()
 
 _STOP_DOM = {
-    "dechet", "dechets", "collecte", "rapport", "collecteur", "materiau",
-    "materiaux", "echantillon", "analyse", "type", "lot", "reference",
-    "code", "numero", "date", "heure", "kg", "litre", "cm", "mm",
-    "metre", "unite", "valeur", "mesure", "resultat", "observation",
-    "note", "commentaire", "traitement", "site", "zone", "point",
+    "dechet",
+    "dechets",
+    "collecte",
+    "rapport",
+    "collecteur",
+    "materiau",
+    "materiaux",
+    "echantillon",
+    "analyse",
+    "type",
+    "lot",
+    "reference",
+    "code",
+    "numero",
+    "date",
+    "heure",
+    "kg",
+    "litre",
+    "cm",
+    "mm",
+    "metre",
+    "unite",
+    "valeur",
+    "mesure",
+    "resultat",
+    "observation",
+    "note",
+    "commentaire",
+    "traitement",
+    "site",
+    "zone",
+    "point",
 }
 STOPWORDS_ALL = _STOP_FR | _STOP_DOM
 
@@ -83,22 +114,20 @@ def pretraiter(texte: str) -> str:
     t = re.sub(r"[^\w\s]", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     tokens = [
-        _stemmer.stem(tk)
-        for tk in t.split()
-        if tk not in STOPWORDS_ALL and len(tk) > 2
+        _stemmer.stem(tk) for tk in t.split() if tk not in STOPWORDS_ALL and len(tk) > 2
     ]
     return " ".join(tokens)
 
 
 # ── Schémas Pydantic ──────────────────────────────────────────────────────────
 class PredictRequest(BaseModel):
-    Poids:            float = Field(..., ge=0,   description="Poids en kg")
-    Volume:           float = Field(..., ge=0,   description="Volume en litres")
-    Conductivite:     float = Field(..., ge=0, le=1, description="Conductivité [0-1]")
-    Opacite:          float = Field(..., ge=0, le=1, description="Opacité [0-1]")
-    Rigidite:         float = Field(..., ge=0, le=1, description="Rigidité [0-1]")
-    Source:           str   = Field(..., description="Source de collecte")
-    Rapport_Collecte: str   = Field(..., description="Description textuelle du déchet")
+    Poids: float = Field(..., ge=0, description="Poids en kg")
+    Volume: float = Field(..., ge=0, description="Volume en litres")
+    Conductivite: float = Field(..., ge=0, le=1, description="Conductivité [0-1]")
+    Opacite: float = Field(..., ge=0, le=1, description="Opacité [0-1]")
+    Rigidite: float = Field(..., ge=0, le=1, description="Rigidité [0-1]")
+    Source: str = Field(..., description="Source de collecte")
+    Rapport_Collecte: str = Field(..., description="Description textuelle du déchet")
 
     model_config = {
         "json_schema_extra": {
@@ -116,9 +145,9 @@ class PredictRequest(BaseModel):
 
 
 class PredictResponse(BaseModel):
-    categorie:      str
-    confiance:      Optional[float] = None
-    prix_estime:    Optional[float] = None
+    categorie: str
+    confiance: Optional[float] = None
+    prix_estime: Optional[float] = None
     modele_version: str = "1.0.0"
 
 
@@ -133,8 +162,8 @@ def health():
     return {
         "status": "ok",
         "classifier_loaded": classifier is not None,
-        "regressor_loaded":  regressor  is not None,
-        "tfidf_loaded":      tfidf      is not None,
+        "regressor_loaded": regressor is not None,
+        "tfidf_loaded": tfidf is not None,
     }
 
 
@@ -160,12 +189,12 @@ def predict(req: PredictRequest):
     # ── Construire le vecteur numérique ───────────────────────────────────────
     source_feats = [c for c in NUM_FEATURES if c.startswith("Source_")]
     num_data = {
-        "Poids":         req.Poids,
-        "Volume":        req.Volume,
-        "Conductivite":  req.Conductivite,
-        "Opacite":       req.Opacite,
-        "Rigidite":      req.Rigidite,
-        "Densite":       req.Poids / (req.Volume + 1e-9),
+        "Poids": req.Poids,
+        "Volume": req.Volume,
+        "Conductivite": req.Conductivite,
+        "Opacite": req.Opacite,
+        "Rigidite": req.Rigidite,
+        "Densite": req.Poids / (req.Volume + 1e-9),
         "Cond_Rig_Ratio": req.Conductivite / (req.Rigidite + 1e-9),
     }
     for feat in source_feats:
@@ -176,15 +205,15 @@ def predict(req: PredictRequest):
     df_in = pd.DataFrame([num_data]).reindex(columns=NUM_FEATURES, fill_value=0)
 
     try:
-        X_num  = csr_matrix(scaler.transform(df_in))
-        X_nlp  = tfidf.transform([pretraiter(req.Rapport_Collecte)])
+        X_num = csr_matrix(scaler.transform(df_in))
+        X_nlp = tfidf.transform([pretraiter(req.Rapport_Collecte)])
         X_full = hstack([X_num, X_nlp])
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur de transformation : {e}")
 
     # ── Prédiction catégorie ──────────────────────────────────────────────────
     try:
-        pred_enc  = classifier.predict(X_full)[0]
+        pred_enc = classifier.predict(X_full)[0]
         categorie = label_encoder.classes_[pred_enc]
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur de prédiction : {e}")

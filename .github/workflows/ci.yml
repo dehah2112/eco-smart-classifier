@@ -21,7 +21,7 @@ jobs:
       - name: Flake8 (lint)
         run: flake8 src/ api/ tests/ --max-line-length=100
       - name: Isort (imports)
-        run: isort --check-only src/ api/ tests/
+        run: isort --check-only --profile black src/ api/ tests/
 
   test:
     needs: lint
